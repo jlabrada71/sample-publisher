@@ -1,0 +1,18 @@
+{
+  "name": "sample-publisher",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "build:prebid": "cd ../Prebid.js && gulp build --modules=prebidServerBidAdapter && cp build/dist/prebid.js ../sample-publisher/public/vendor/prebid.js"
+  },
+  "dependencies": {
+    "nuxt": "^3.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.4.0"
+  }
+}
