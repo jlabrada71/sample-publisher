@@ -7,7 +7,19 @@ A NuxtJS test page that fires a Prebid.js header-bidding auction through
 
 ## Prerequisites
 
-All three services must be running before you open the page:
+### One-time: configure prebid-server-ts to call tyi-ssp-server locally
+
+`prebid-server-ts` routes `tyiads` bids using the endpoint in its bidder-info YAML.
+For local development this must point at `tyi-ssp-server`. Edit
+`prebid-server/prebid-server-ts/static/bidder-info/tyiads.yaml` and set:
+
+```yaml
+endpoint: "http://localhost:3000/openrtb2/auction"
+```
+
+Then (re)start `prebid-server-ts`.
+
+### All three services must be running before you open the page
 
 | Service | Default port | Start command |
 |---|---|---|
