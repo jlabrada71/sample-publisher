@@ -103,14 +103,21 @@ function renderWinner() {
 
 function runAuction() {
   if (auctionRunning.value) return
+
+  if (typeof window.pbjs?.requestBids !== 'function') {
+    log('ERROR: Prebid.js placeholder is loaded — run "npm run build:prebid" first, then reload the page.')
+    return
+  }
+
   auctionRunning.value = true
   bannerAdm.value = null
-
   log('requestBids() fired')
 
-  window.pbjs.requestBids({
-    bidsBackHandler: renderWinner,
-    timeout: 3000
+  window.pbjs.que.push(() => {
+    window.pbjs.requestBids({
+      bidsBackHandler: renderWinner,
+      timeout: 3000
+    })
   })
 }
 
