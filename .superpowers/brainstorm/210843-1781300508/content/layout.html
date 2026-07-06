@@ -1,0 +1,100 @@
+<h2>Design — sample-publisher</h2>
+<p class="subtitle">NuxtJS test harness · Prebid.js s2s → prebid-server-ts → tyi-ssp-server</p>
+
+<div style="font-family:sans-serif;font-size:13px;line-height:1.6;color:#212529;max-width:860px;">
+
+  <!-- Architecture -->
+  <h3 style="font-size:15px;margin:16px 0 8px;">Section 1 — Architecture &amp; Service Wiring</h3>
+  <div style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:6px;padding:14px;font-family:monospace;font-size:11px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="background:#e7f5ff;border:1px solid #74c0fc;border-radius:5px;padding:6px 10px;text-align:center;">
+        <div style="font-weight:700;color:#1864ab;">Browser</div>
+        <div style="font-size:10px;color:#495057;">NuxtJS :4000</div>
+        <div style="font-size:10px;color:#495057;">Prebid.js (s2s)</div>
+      </div>
+      <div style="color:#495057;font-size:16px;">→</div>
+      <div style="background:#d3f9d8;border:1px solid #8ce99a;border-radius:5px;padding:6px 10px;text-align:center;">
+        <div style="font-weight:700;color:#2f4f2f;">prebid-server-ts</div>
+        <div style="font-size:10px;color:#495057;">localhost:8000</div>
+        <div style="font-size:10px;color:#495057;">tyiads adapter</div>
+      </div>
+      <div style="color:#495057;font-size:16px;">→</div>
+      <div style="background:#fff3cd;border:1px solid #ffd43b;border-radius:5px;padding:6px 10px;text-align:center;">
+        <div style="font-weight:700;color:#856404;">tyi-ssp-server</div>
+        <div style="font-size:10px;color:#495057;">localhost:3000</div>
+        <div style="font-size:10px;color:#495057;">OpenRTB 2.6</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;color:#6c757d;font-size:10px;">
+      Browser calls pbjs.requestBids() → prebidServerBidAdapter POSTs OpenRTB to :8000 → tyiads adapter POSTs to :3000 → bid returned up the chain → adm rendered in banner slot
+    </div>
+  </div>
+
+  <!-- Project structure -->
+  <h3 style="font-size:15px;margin:16px 0 8px;">Section 2 — Project Structure</h3>
+  <div style="background:#212529;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;color:#adb5bd;line-height:1.7;">
+    <div style="color:#69db7c;">sample-publisher/</div>
+    <div>├── <span style="color:#74c0fc;">nuxt.config.ts</span>          <span style="color:#6c757d;"># port=4000, load /vendor/prebid.js in &lt;head&gt;</span></div>
+    <div>├── <span style="color:#74c0fc;">pages/</span></div>
+    <div>│   └── <span style="color:#74c0fc;">index.vue</span>            <span style="color:#6c757d;"># test harness page (ad slot + log panel)</span></div>
+    <div>├── <span style="color:#74c0fc;">public/</span></div>
+    <div>│   └── <span style="color:#74c0fc;">vendor/prebid.js</span>     <span style="color:#6c757d;"># pre-built with prebidServerBidAdapter</span></div>
+    <div>├── <span style="color:#74c0fc;">package.json</span>             <span style="color:#6c757d;"># nuxt + build:prebid script</span></div>
+    <div>└── <span style="color:#74c0fc;">HOW-TO-SETUP.md</span></div>
+  </div>
+
+  <!-- Page layout -->
+  <h3 style="font-size:15px;margin:16px 0 8px;">Section 3 — Page Layout &amp; Behaviour</h3>
+  <div style="display:flex;gap:12px;">
+    <div style="flex:1;background:#f8f9fa;border:1px solid #dee2e6;border-radius:6px;padding:10px;font-family:sans-serif;font-size:11px;">
+      <div style="font-weight:600;margin-bottom:6px;color:#495057;">Page (index.vue)</div>
+      <div style="background:#e9ecef;height:10px;border-radius:3px;margin-bottom:5px;width:60%;"></div>
+      <div style="background:#e9ecef;height:8px;border-radius:3px;margin-bottom:10px;width:80%;"></div>
+      <div style="background:#fff;border:2px dashed #adb5bd;height:60px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#6c757d;font-size:10px;margin-bottom:8px;" id="ad-slot-preview">300×250 banner slot<br><span style="font-size:9px;">(iframe renders winning adm)</span></div>
+      <div style="background:#fff;border:1px solid #dee2e6;border-radius:4px;padding:4px;">
+        <div style="font-size:9px;font-weight:600;color:#495057;margin-bottom:3px;">Video / Native → log only</div>
+        <div style="font-size:9px;color:#6c757d;">adm shown as text in log panel</div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <div style="background:#0d6efd;color:#fff;border-radius:3px;padding:3px 8px;font-size:10px;cursor:pointer;">▶ Run Auction</div>
+        <div style="background:#6c757d;color:#fff;border-radius:3px;padding:3px 8px;font-size:10px;cursor:pointer;">Clear Log</div>
+      </div>
+    </div>
+    <div style="flex:1;background:#212529;border-radius:6px;padding:10px;font-family:monospace;font-size:10px;color:#adb5bd;">
+      <div style="color:#69db7c;margin-bottom:4px;">▶ Auction Log</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> requestBids() fired</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> → POST :8000/openrtb2/auction</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> ← 200 OK (3 bids)</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> banner  $2.34 seat-1 ✓ won</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> video   $3.01 seat-3 ✓ won</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> native  $1.87 seat-2 ✓ won</div>
+      <div><span style="color:#74c0fc;">[12:00:01]</span> banner adm → rendered in slot</div>
+    </div>
+  </div>
+
+  <!-- Prebid.js config -->
+  <h3 style="font-size:15px;margin:16px 0 8px;">Section 4 — Prebid.js Configuration</h3>
+  <div style="background:#212529;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;color:#adb5bd;line-height:1.7;">
+    <div><span style="color:#69db7c;">window.pbjs.setConfig</span>({</div>
+    <div style="padding-left:16px;"><span style="color:#74c0fc;">s2sConfig</span>: {</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">accountId</span>: <span style="color:#c0392b;">'test-account'</span>,</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">bidders</span>: [<span style="color:#c0392b;">'tyiads'</span>],</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">enabled</span>: <span style="color:#f08c00;">true</span>,</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">endpoint</span>: <span style="color:#c0392b;">'http://localhost:8000/openrtb2/auction'</span></div>
+    <div style="padding-left:16px;">}</div>
+    <div>});</div>
+    <div style="margin-top:6px;"><span style="color:#69db7c;">window.pbjs.addAdUnits</span>([{</div>
+    <div style="padding-left:16px;"><span style="color:#ffd43b;">code</span>: <span style="color:#c0392b;">'test-banner-slot'</span>,</div>
+    <div style="padding-left:16px;"><span style="color:#ffd43b;">mediaTypes</span>: {</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">banner</span>: { <span style="color:#ffd43b;">sizes</span>: [[300,250]] },</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">video</span>: { <span style="color:#ffd43b;">playerSize</span>: [640,360], <span style="color:#ffd43b;">mimes</span>: [<span style="color:#c0392b;">'video/mp4'</span>] },</div>
+    <div style="padding-left:32px;"><span style="color:#ffd43b;">native</span>: { <span style="color:#ffd43b;">title</span>: { <span style="color:#ffd43b;">required</span>: <span style="color:#f08c00;">true</span> } }</div>
+    <div style="padding-left:16px;">},</div>
+    <div style="padding-left:16px;"><span style="color:#ffd43b;">bids</span>: [{ <span style="color:#ffd43b;">bidder</span>: <span style="color:#c0392b;">'tyiads'</span> }]</div>
+    <div>}]);</div>
+  </div>
+
+  <div style="margin-top:16px;background:#fff3cd;border:1px solid #ffd43b;border-radius:6px;padding:10px;font-size:12px;color:#856404;">
+    <strong>Does this design look right?</strong> Reply <strong>yes</strong> to continue to the spec + implementation plan, or describe any changes.
+  </div>
+</div>

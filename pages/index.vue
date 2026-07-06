@@ -49,7 +49,7 @@ declare global {
       setConfig: (cfg: Record<string, unknown>) => void
       addAdUnits: (units: unknown[]) => void
       requestBids: (opts: { bidsBackHandler: () => void; timeout: number }) => void
-      getHighestCpmBids: (code: string) => Array<{ mediaType: string; adm: string; cpm: number; seat?: string; creativeId?: string }>
+      getHighestCpmBids: (code: string) => Array<{ mediaType: string; ad?: string; adm?: string; cpm: number; seat?: string; creativeId?: string }>
       onEvent: (evt: string, handler: (...args: unknown[]) => void) => void
     }
   }
@@ -84,18 +84,23 @@ function renderWinner() {
   const nativeBid = bids.find((b) => b.mediaType === 'native')
 
   if (bannerBid) {
-    bannerAdm.value = bannerBid.adm
-    log(`banner adm injected into #test-banner-slot (cpm $${bannerBid.cpm.toFixed(2)})`)
+    const markup = bannerBid.ad ?? bannerBid.adm ?? ''
+    bannerAdm.value = markup || null
+    if (markup) {
+      log(`banner ad rendered in #test-banner-slot (cpm $${bannerBid.cpm.toFixed(2)})`)
+    } else {
+      log('banner bid won but ad markup is empty — slot unchanged')
+    }
   } else {
     log('no banner bid — slot unchanged')
   }
 
   if (videoBid) {
-    log(`video adm (log only): ${videoBid.adm.slice(0, 120)}`)
+    log(`video adm (log only): ${(videoBid.ad ?? videoBid.adm ?? '').slice(0, 120)}`)
   }
 
   if (nativeBid) {
-    log(`native adm (log only): ${nativeBid.adm.slice(0, 120)}`)
+    log(`native adm (log only): ${(nativeBid.ad ?? nativeBid.adm ?? '').slice(0, 120)}`)
   }
 
   auctionRunning.value = false
@@ -111,9 +116,9 @@ function runAuction() {
 
   auctionRunning.value = true
   bannerAdm.value = null
-  log('requestBids() fired')
-
+  log('requestBids() queued…')
   window.pbjs.que.push(() => {
+     log('requestBids() fired')
     window.pbjs.requestBids({
       bidsBackHandler: renderWinner,
       timeout: 3000
